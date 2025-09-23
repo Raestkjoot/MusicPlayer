@@ -3,5 +3,9 @@
         <file>PlayPause.png</file>
         <file>Next.png</file>
         <file>Prev.png</file>
+        <file>Play.png</file>
+        <file>Pause.png</file>
+        <file>Repeat.png</file>
+        <file>Shuffle.png</file>
     </qresource>
 </RCC>

@@ -21,8 +21,10 @@ private:
     Ui::MusicPlayer *ui;
 
 private slots:
-    void OnPlayPause();
     void OnPrev();
     void OnNext();
+    void OnPlayPause(bool checked);
+    void OnShuffle(bool checked);
+    void OnRepeat(bool checked);
 };
 #endif // MUSICPLAYER_H
