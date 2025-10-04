@@ -26,5 +26,7 @@ private slots:
     void OnPlayPause(bool checked);
     void OnShuffle(bool checked);
     void OnRepeat(bool checked);
+
+    void OnAddFolder();
 };
 #endif // MUSICPLAYER_H

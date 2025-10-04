@@ -1,9 +1,11 @@
 #include "MusicPlayer.h"
 #include "ui_MusicPlayer.h"
 
-#include "QPixmap"
-#include "QMessageBox"
-#include "iostream"
+#include <QPixmap>
+#include <QMessageBox>
+#include <QFileDialog>
+#include <iostream>
+#include <filesystem>
 
 MusicPlayer::MusicPlayer(QWidget *parent)
     : QMainWindow(parent)
@@ -16,19 +18,19 @@ MusicPlayer::MusicPlayer(QWidget *parent)
     QIcon icon;
     QSize btnSize(32, 32);
 
-    btn = ui->btn_Next;
+    btn = ui->btn_Next_2;
     pixmap = QPixmap(":/Images/Next.png");
     icon = QIcon(pixmap);
     btn->setIcon(icon);
     btn->setIconSize(btnSize);
 
-    btn = ui->btn_Prev;
+    btn = ui->btn_Prev_2;
     pixmap = QPixmap(":/Images/Prev.png");
     icon = QIcon(pixmap);
     btn->setIcon(icon);
     btn->setIconSize(btnSize);
 
-    btn = ui->btn_PlayPause;
+    btn = ui->btn_PlayPause_2;
     pixmap = QPixmap(":/Images/PlayPause.png");
     icon = QIcon(pixmap);
     icon.addFile(":/Images/Pause.png", btnSize, QIcon::Normal, QIcon::State::On);
@@ -37,25 +39,26 @@ MusicPlayer::MusicPlayer(QWidget *parent)
     btn->setIconSize(btnSize);
     btn->setCheckable(true);
 
-    btn = ui->btn_Shuffle;
+    btn = ui->btn_Shuffle_2;
     pixmap = QPixmap(":/Images/Shuffle.png");
     icon = QIcon(pixmap);
     btn->setIcon(icon);
     btn->setIconSize(btnSize);
     btn->setCheckable(true);
 
-    btn = ui->btn_Repeat;
+    btn = ui->btn_Repeat_2;
     pixmap = QPixmap(":/Images/Repeat.png");
     icon = QIcon(pixmap);
     btn->setIcon(icon);
     btn->setIconSize(btnSize);
     btn->setCheckable(true);
 
-    connect(ui->btn_Next, SIGNAL(released()), this, SLOT(OnNext()));
-    connect(ui->btn_Prev, SIGNAL(released()), this, SLOT(OnPrev()));
-    connect(ui->btn_PlayPause, SIGNAL(toggled(bool)), this, SLOT(OnPlayPause(bool)));
-    connect(ui->btn_Shuffle, SIGNAL(toggled(bool)), this, SLOT(OnShuffle(bool)));
-    connect(ui->btn_Repeat, SIGNAL(toggled(bool)), this, SLOT(OnRepeat(bool)));
+    connect(ui->btn_Next_2, SIGNAL(released()), this, SLOT(OnNext()));
+    connect(ui->btn_Prev_2, SIGNAL(released()), this, SLOT(OnPrev()));
+    connect(ui->btn_PlayPause_2, SIGNAL(toggled(bool)), this, SLOT(OnPlayPause(bool)));
+    connect(ui->btn_Shuffle_2, SIGNAL(toggled(bool)), this, SLOT(OnShuffle(bool)));
+    connect(ui->btn_Repeat_2, SIGNAL(toggled(bool)), this, SLOT(OnRepeat(bool)));
+    connect(ui->actionAdd_Folder, SIGNAL(triggered()), this, SLOT(OnAddFolder()));
 }
 
 MusicPlayer::~MusicPlayer()
@@ -86,4 +89,19 @@ void MusicPlayer::OnShuffle(bool checked)
 void MusicPlayer::OnRepeat(bool checked)
 {
     std::cout << (checked ? "Repeating" : "Not repeating") << std::endl;
+}
+
+void MusicPlayer::OnAddFolder()
+{
+    QString dirName = QFileDialog::getExistingDirectory(this, tr("Open folder"), QCoreApplication::applicationDirPath());
+
+    for (const auto& dirEntry : std::filesystem::recursive_directory_iterator(dirName.toStdString()))
+    {
+        if (std::filesystem::path(dirEntry).extension() == ".mp3")
+        {
+            std::string fileStem = std::filesystem::path(dirEntry).stem();
+            QListWidgetItem* item = new QListWidgetItem(tr(fileStem.c_str()), ui->listWidget);
+            ui->listWidget->addItem(item);
+        }
+    }
 }
